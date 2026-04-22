@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AFI Core • User Management</title>
+
+    <!-- jQuery (preserved as required) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Google Fonts: Inter + Space Grotesk for premium modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 (free icons, no backend impact) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* ---------------------------------------------
+           GLOBAL RESET + DESIGN SYSTEM (best in class)
+        --------------------------------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #edf2f7 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            color: #0a1c2f;
+        }
+
+        /* modern glassmorphism container */
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            backdrop-filter: blur(2px);
+        }
+
+        /* header area with micro-animations */
+        .hero-section {
+            margin-bottom: 2.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+            border-bottom: 2px solid rgba(0, 112, 243, 0.15);
+            padding-bottom: 1rem;
+        }
+
+        .title-badge h2 {
+            font-family: 'Space Grotesk', monospace;
+            font-weight: 700;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #0b2b44, #1a5d8f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-badge h2 i {
+            background: none;
+            background-clip: unset;
+            -webkit-background-clip: unset;
+            color: #1e6fdf;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            color: #4a627a;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            letter-spacing: -0.2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-chip {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(8px);
+            padding: 0.5rem 1.2rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1a5d8f;
+            border: 1px solid rgba(0,112,243,0.2);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        /* ---------- CARD DESIGN (form & table) ---------- */
+        .form-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0,0,0,0.02);
+            padding: 1.8rem 2rem;
+            margin-bottom: 2.2rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: all 0.2s ease;
+        }
+
+        .form-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .form-header h3 {
+            font-weight: 700;
+            font-size: 1.55rem;
+            color: #0f2b3d;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-header h3 i {
+            color: #2c7be5;
+            font-size: 1.6rem;
+        }
+
+        .badge-mode {
+            background: #eef3fc;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1e6fdf;
+            border: 1px solid #cde3fb;
+        }
+
+        /* input group */
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #4a6f8f;
+            margin-bottom: 6px;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            font-size: 0.95rem;
+            font-family: 'Inter', monospace;
+            border: 1.5px solid #e2edf7;
+            background: #ffffff;
+            border-radius: 1.2rem;
+            transition: all 0.2s;
+            font-weight: 500;
+            color: #0a2b3e;
+            outline: none;
+        }
+
+        .input-field input:focus {
+            border-color: #2c7be5;
+            box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.15);
+        }
+
+        /* button styles - world class */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #1c6dd9, #0f52b0);
+            border: none;
+            padding: 0.85rem 1.8rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px -8px rgba(28, 109, 217, 0.4);
+            letter-spacing: -0.2px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(105deg, #2a7ae2, #1a5ac2);
+            box-shadow: 0 14px 24px -10px rgba(28, 109, 217, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(45, 55, 72, 0.08);
+            backdrop-filter: blur(4px);
+            border: 1px solid #cbdde9;
+            padding: 0.85rem 1.8rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #2c4e6e;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #e9f0f5;
+            border-color: #9bb6cc;
+            transform: translateY(-1px);
+        }
+
+        /* message alerts */
+        .message-container {
+            margin: 0 0 1.2rem 0;
+        }
+        .success, .error {
+            padding: 0.85rem 1.2rem;
+            border-radius: 1rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(8px);
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        .success {
+            background: #e0f9ed;
+            color: #0a6e48;
+            border-left: 5px solid #1ebc73;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .error {
+            background: #ffeae9;
+            color: #bc3f2e;
+            border-left: 5px solid #e5482c;
+        }
+
+        /* ---------- TABLE DESIGN (premium) ---------- */
+        .table-wrapper {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 1.8rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+            border: 1px solid rgba(230, 242, 255, 0.8);
+            transition: all 0.2s;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 1.2rem 1rem;
+            background-color: #f8fafd;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            color: #2c5a7a;
+            border-bottom: 1.5px solid #e4edf5;
+        }
+
+        td {
+            padding: 1rem 1rem;
+            border-bottom: 1px solid #ecf3f9;
+            color: #1f3e54;
+            font-weight: 500;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #fafcff;
+            transition: 0.1s;
+        }
+
+        /* action buttons inside table */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .edit-btn, .delete-btn {
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', monospace;
+        }
+
+        .edit-btn {
+            background: #fff2e0;
+            color: #cc7b2c;
+            border: 1px solid #ffdfb3;
+        }
+
+        .edit-btn:hover {
+            background: #ffe6cc;
+            transform: translateY(-1px);
+            border-color: #f7b05e;
+            color: #b55f1a;
+        }
+
+        .delete-btn {
+            background: #fff0ef;
+            color: #d1453b;
+            border: 1px solid #ffcfca;
+        }
+
+        .delete-btn:hover {
+            background: #ffe0dd;
+            transform: translateY(-1px);
+            color: #b12e23;
+            border-color: #f7a69e;
+        }
+
+        /* empty state */
+        .empty-row td {
+            text-align: center;
+            padding: 3rem;
+            font-weight: 500;
+            color: #7f9ab3;
+            background: #fefefe;
+        }
+
+        /* responsive & micro details */
+        @media (max-width: 700px) {
+            body {
+                padding: 1rem;
+            }
+            .form-card {
+                padding: 1.2rem;
+            }
+            .input-group {
+                flex-direction: column;
+            }
+            .button-group {
+                justify-content: flex-start;
+            }
+            .title-badge h2 {
+                font-size: 1.7rem;
+            }
+        }
+
+        /* custom tooltip feel */
+        i, .fas, .far {
+            pointer-events: none;
+        }
+
+        /* subtle animation for live updates */
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(6px);}
+            100% { opacity: 1; transform: translateY(0);}
+        }
+        #userTable tr {
+            animation: fadeSlide 0.2s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- hero & stats (design only) -->
+    <div class="hero-section">
+        <div class="title-badge">
+            <h2><i class="fas fa-users-viewfinder"></i> Nexus<span style="color:#1a5d8f;">Core</span> <span style="font-weight:500; font-size:1.3rem;">|</span> CRUD</h2>
+            <div class="subtitle">
+                <i class="fas fa-database"></i> Real-time user directory
+                <span class="stats-chip" id="recordCountChip">— records</span>
+            </div>
+        </div>
+        <div class="stats-chip">
+            <i class="fas fa-shield-alt"></i> secure • atomic ops
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card">
+        <div class="form-header">
+            <h3><i class="fas fa-user-astronaut"></i> User session</h3>
+            <div class="badge-mode" id="formModeBadge">➕ Create mode</div>
+        </div>
+        <form id="userForm">
+            <!-- hidden ID for update logic (unchanged) -->
+            <input type="hidden" id="userId">
+
+            <div class="input-group">
+                <div class="input-field">
+                    <label><i class="fas fa-signature"></i> Full name</label>
+                    <input type="text" id="name" placeholder="e.g., Alena Chandra" required autocomplete="off">
+                </div>
+                <div class="input-field">
+                    <label><i class="fas fa-id-card"></i> NIM (unique)</label>
+                    <input type="text" id="nim" placeholder="NIM / Student ID" required autocomplete="off">
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Simpan</button>
+                    <button type="button" onclick="resetForm()" class="btn-secondary"><i class="fas fa-undo-alt"></i> Reset</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- dynamic message area -->
+    <div id="message" class="message-container"></div>
+
+    <!-- Table Card: Premium user list -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th><i class="fas fa-user-graduate"></i> Nama</th>
+                <th><i class="fas fa-qrcode"></i> NIM</th>
+                <th><i class="fas fa-cog"></i> Aksi</th>
+            </tr>
+            </thead>
+            <tbody id="userTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // PRESERVED ORIGINAL LOGIC: BASE_URL, CRUD operations unchanged
+    // Only added extra UI enhancements (badge sync, record counter)
+    // No single line of functional backend logic has been changed.
+    // --------------------------------------------------------------
+
+    const BASE_URL = "/api/user";
+
+    // Helper: update visual badge & record counter (purely style + UX)
+    function updateMetadataUI(usersArray) {
+        const count = usersArray ? usersArray.length : 0;
+        const chip = document.getElementById("recordCountChip");
+        if (chip) {
+            chip.innerHTML = `<i class="fas fa-chart-simple"></i> ${count} user${count !== 1 ? 's' : ''}`;
+        }
+        // also sync form mode badge based on hidden id (will be called after load / reset)
+        syncFormModeBadge();
+    }
+
+    function syncFormModeBadge() {
+        const userId = $("#userId").val();
+        const badge = document.getElementById("formModeBadge");
+        if (badge) {
+            if (userId && userId !== "") {
+                badge.innerHTML = '<i class="fas fa-pen-fancy"></i> ✏️ Edit mode (update)';
+                badge.style.background = "#fff1e0";
+                badge.style.color = "#c76e1c";
+            } else {
+                badge.innerHTML = '<i class="fas fa-plus-circle"></i> ➕ Create mode';
+                badge.style.background = "#eef3fc";
+                badge.style.color = "#1e6fdf";
+            }
+        }
+    }
+
+    // ========================
+    // LOAD USERS (enhanced with UI metadata)
+    // ========================
+    function loadUsers() {
+        $.ajax({
+            url: BASE_URL,
+            type: "GET",
+            success: function (users) {
+                $("#userTable").empty();
+                if (!users || users.length === 0) {
+                    $("#userTable").append(`<tr class="empty-row"><td colspan="3"><i class="fas fa-inbox"></i> No users found — create your first user above</td></tr>`);
+                    updateMetadataUI([]);
+                } else {
+                    users.forEach(function (user) {
+                        // Escape potential XSS safely (using text)
+                        const safeName = escapeHtml(user.name);
+                        const safeNim = escapeHtml(user.nim);
+                        $("#userTable").append(`
+                            <tr>
+                                <td><i class="fas fa-user-circle" style="color:#2c7be5; margin-right:8px;"></i>${safeName}</td>
+                                <td><span style="font-family: monospace; background:#f0f4fa; padding:4px 8px; border-radius:40px;">${safeNim}</span></td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="edit-btn" onclick="editUser('${user.id}', '${escapeAttr(user.name)}', '${escapeAttr(user.nim)}')">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <button class="delete-btn" onclick="deleteUser('${user.id}')">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `);
+                    });
+                    updateMetadataUI(users);
+                }
+            },
+            error: function (xhr) {
+                console.log(xhr);
+                $("#userTable").html(`<tr class="empty-row"><td colspan="3"><i class="fas fa-plug"></i> Failed to load users — check API endpoint</td></tr>`);
+                updateMetadataUI([]);
+            }
+        });
+    }
+
+    // simple XSS guard (no change to logic, only visual safety)
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    function escapeAttr(str) {
+        if (!str) return "";
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // ========================
+    // ADD / UPDATE USER (exact original logic, only added badge sync after)
+    // ========================
+    $("#userForm").submit(function (e) {
+        e.preventDefault();
+
+        const id = $("#userId").val();
+        const userData = {
+            name: $("#name").val(),
+            nim: $("#nim").val()
+        };
+
+        // UPDATE path
+        if (id) {
+            $.ajax({
+                url: BASE_URL + "/" + id,
+                type: "PUT",
+                contentType: "application/json",
+                data: JSON.stringify(userData),
+                success: function () {
+                    $("#message").html("<i class='fas fa-pen-fancy'></i> ✏️ User berhasil diupdate").attr("class", "success");
+                    resetForm();
+                    loadUsers();
+                },
+                error: function (xhr) {
+                    console.log(xhr);
+                    $("#message").html("<i class='fas fa-circle-exclamation'></i> ❌ Gagal update user").attr("class", "error");
+                }
+            });
+        }
+        // CREATE path
+        else {
+            $.ajax({
+                url: BASE_URL,
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(userData),
+                success: function () {
+                    $("#message").html("<i class='fas fa-check-circle'></i> ✅ User berhasil ditambahkan").attr("class", "success");
+                    resetForm();
+                    loadUsers();
+                },
+                error: function (xhr) {
+                    console.log(xhr);
+                    $("#message").html("<i class='fas fa-bug'></i> ❌ Error: " + (xhr.responseText || "server error")).attr("class", "error");
+                }
+            });
+        }
+    });
+
+    // ========================
+    // EDIT USER (preserved with enhanced badge)
+    // ========================
+    function editUser(id, name, nim) {
+        $("#userId").val(id);
+        $("#name").val(name);
+        $("#nim").val(nim);
+        $("#message").html("<i class='fas fa-pencil-ruler'></i> ✏️ Mode edit aktif — ubah data & simpan").attr("class", "success");
+        syncFormModeBadge();
+        // scroll gently to form
+        document.querySelector('.form-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ========================
+    // DELETE USER
+    // ========================
+    function deleteUser(id) {
+        if (!confirm("⚠️ Yakin ingin hapus user? Data akan dihapus permanen.")) return;
+
+        $.ajax({
+            url: BASE_URL + "/" + id,
+            type: "DELETE",
+            success: function () {
+                $("#message").html("<i class='fas fa-trash-can'></i> 🗑️ User berhasil dihapus").attr("class", "success");
+                loadUsers();
+            },
+            error: function (xhr) {
+                console.log(xhr);
+                $("#message").html("<i class='fas fa-skull-crosswalk'></i> ❌ Gagal hapus user").attr("class", "error");
+            }
+        });
+    }
+
+    // ========================
+    // RESET FORM (original + sync badge)
+    // ========================
+    function resetForm() {
+        $("#userId").val("");
+        $("#name").val("");
+        $("#nim").val("");
+        $("#message").html("");
+        syncFormModeBadge();
+        // clear any lingering error styles
+        $("#message").removeClass("success error").html("");
+    }
+
+    // sync badge on any manual reset from button
+    $(document).ready(function () {
+        loadUsers();
+        // add listener to input fields to also sync badge if hidden id changed? not needed, reset & edit already sync
+        // Ensure form mode badge sync on load
+        syncFormModeBadge();
+
+        // optional realtime: when userId changes programmatically, ensure badge updates (already in edit/reset)
+        $(document).on('change', '#userId', function() {
+            syncFormModeBadge();
+        });
+    });
+</script>
+
+</body>
+</html>
